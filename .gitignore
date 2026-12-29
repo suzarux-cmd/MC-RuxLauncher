@@ -1,0 +1,15 @@
+.gradle
+/build
+/.idea
+*.iml
+*.class
+*.jar
+target/
+bin/
+out/
+.DS_Thumbs
+Thumbs.db
+*.log
+/cache
+/accounts.json
+/settings.json
