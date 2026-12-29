@@ -15,7 +15,7 @@ public class OfflineAccount {
         if (username == null || username.trim().isEmpty()) {
             throw new IllegalArgumentException("Username cannot be empty");
         }
-        if (!username.matches("^[A-Za-z0-9_]{3,16}$")) {
+        if (!username.matches("^\\p{L}[\\p{L}\\p{N}_]{2,15}$")) {
             throw new IllegalArgumentException("Invalid username: " + username);
         }
         this.username = username;

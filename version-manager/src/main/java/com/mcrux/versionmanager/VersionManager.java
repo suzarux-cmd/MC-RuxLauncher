@@ -54,20 +54,15 @@ public class VersionManager {
             throw new LauncherException("Version not found: " + versionId);
         }
 
-        // Fetch version JSON
-        java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
-        java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
-                .uri(URI.create(version.url))
-                .GET()
-                .timeout(java.time.Duration.ofSeconds(30))
-                .build();
-        java.net.http.HttpResponse<String> response = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new RuntimeException("HTTP " + response.statusCode() + " fetching version JSON");
+        // Fetch version JSON via SecureHttpClient (allowlist + SSRF protection)
+        byte[] body = httpClient.get(version.url);
+        String responseBody = new String(body, java.nio.charset.StandardCharsets.UTF_8);
+        if (responseBody == null || responseBody.isEmpty()) {
+            throw new RuntimeException("Empty response fetching version JSON for " + version.url);
         }
 
         Path versionDir = paths.versionsDir().resolve(versionId);
         Files.createDirectories(versionDir);
-        Files.writeString(versionDir.resolve(versionId + ".json"), response.body());
+        Files.writeString(versionDir.resolve(versionId + ".json"), responseBody);
     }
 }

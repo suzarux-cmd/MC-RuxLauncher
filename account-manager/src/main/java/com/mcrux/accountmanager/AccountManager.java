@@ -38,7 +38,17 @@ public class AccountManager {
             while ((line = reader.readLine()) != null) {
                 sb.append(line);
             }
-            List<Map<String, Object>> loaded = simpleJsonArray(sb.toString());
+            String json = sb.toString().trim();
+            if (json.isEmpty()) {
+                accounts.clear();
+                return;
+            }
+            List<Map<String, Object>> loaded;
+            try {
+                loaded = simpleJsonArray(json);
+            } catch (Exception e) {
+                throw new IOException("Malformed accounts.json: " + e.getMessage(), e);
+            }
             if (loaded != null) {
                 accounts.clear();
                 for (Map<String, Object> m : loaded) {
