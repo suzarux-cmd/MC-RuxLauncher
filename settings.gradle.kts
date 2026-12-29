@@ -1,13 +1,14 @@
 rootProject.name = "MC-RuxLauncher"
 
-include("core")
-include("version-manager")
-include("account-manager")
-include("resource-manager")
-include("modrinth-client")
-include("curseforge-client")
-include("modpack-builder")
-include("plugin-system")
-include("i18n")
-include("launcher")
-include("apps:ui")
+include(
+    "core",
+    "version-manager",
+    "account-manager",
+    "resource-manager",
+    "modrinth-client",
+    "curseforge-client",
+    "modpack-builder",
+    "plugin-system",
+    "i18n",
+    "launcher",
+)

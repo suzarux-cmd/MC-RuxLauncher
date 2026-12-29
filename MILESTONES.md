@@ -7,7 +7,7 @@
 
 | # | Этап | Владелец | Участники | Результат / критерий готовности | Оценка |
 |---|------|----------|-----------|---------------------------------|--------|
-| M0 | Исследование и источники | agent-analyst | agent-engineer (валидация API) | Список источников: GitHub-примеры лаунчеров (MIT/BSD, URL), документация API Modrinth + CurseForge (endpoints, auth), список «готового к reuse» | 1 день (в работе) |
+| M0 | Исследование и источники | agent-analyst | agent-engineer (валидация API) | ✅ Закрыт — docs/research/analyst-report.md: 11 лаунчеров (MIT/Apache/GPL), API Modrinth v2 + CurseForge v1, форматы .mrpack и CF zip, реиспользуемые компоненты | 1 день |
 | M1 | Каркас и ядро архитектуры | agent-engineer | — | Модульный Gradle-проект (модули из settings.gradle.kts), IPC-контракт ядра, `docs/ARCHITECTURE.md`, зелёная сборка `gradle build` | 2–3 дня (каркас частично готов) |
 | M2 | Дизайн-система и UI | agent-designer (спека) → agent-ui-coder (реализация) | — | DESIGN.md (готов); Tauri 2 + React: AppShell/TitleBar/NavRail, дизайн-токены (Deepslate/Birch, акценты), экраны P0 по DESIGN.md §10: Onboarding, Home + Launch Block, Instances, Accounts, Settings, Mods, состояния (skeleton/empty/error); i18n ru/en/zh | 3–4 дня |
 | M3 | Реализация ядра лаунчера | agent-engineer | agent-security | version-manager (Mojang manifest, установка, запуск), account-manager (офлайн-аккаунты, дет. UUID), modrinth-client, curseforge-client, resource-manager, modpack-builder, plugin-system, i18n, launcher + интеграция security-модуля (HostPolicy, SecureHttpClient, SafePath, ModIntegrity, SafeZipExtractor, VersionChecker) | 4–6 дней |

@@ -9,7 +9,19 @@ public final class HostPolicy {
             "api.modrinth.com",
             "cdn.modrinth.com",
             "api.curseforge.com",
-            "media.forgecdn.net");
+            "media.forgecdn.net",
+            // Minecraft (Mojang) hosts
+            "launchermeta.mojang.com",
+            "piston-meta.mojang.com",
+            "piston-data.mojang.com",
+            "libraries.minecraft.net",
+            "resources.download.minecraft.net",
+            "api.mojang.com",
+            // Loader meta hosts
+            "meta.fabricmc.net",
+            "meta.quiltmc.org",
+            "maven.minecraftforge.net",
+            "maven.neoforged.net");
 
     private HostPolicy() {}
 

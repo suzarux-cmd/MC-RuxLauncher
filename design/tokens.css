@@ -1,0 +1,169 @@
+/* MC-RuxLauncher v0.1-Legacy — design tokens (см. DESIGN.md, раздел 2)
+   Подключение: import './design/tokens.css' в корне приложения.
+   Тема переключается атрибутом data-theme="deepslate" | "birch" на <html> (корень React-приложения).
+   Акцент: data-accent="grass|diamond|gold|redstone|amethyst|copper" — переопределяет слот --accent*.
+   Все значения соответствуют DESIGN.md; менять тут и там синхронно. */
+
+:root,
+[data-theme="deepslate"] {
+  color-scheme: dark;
+
+  /* Поверхности */
+  --bg-app: #101417;
+  --bg-sidebar: #0c1012;
+  --bg-surface: #171d20;
+  --bg-surface-2: #1e262a;
+  --bg-surface-3: #263137;
+  --border-subtle: #253034;
+  --border-strong: #33424a;
+
+  /* Текст */
+  --text-1: #eef2e9;
+  --text-2: #a2b0b3;
+  --text-3: #6e7f84;
+
+  /* Акцент по умолчанию (Grass) */
+  --accent: #6cc94a;
+  --accent-300: #a9ee84;
+  --accent-600: #58b33a;
+  --accent-700: #48962f;
+  --accent-on: #0b150a;
+  --accent-700-deep: #3b6e2c; /* нижнее ребро Launch Block */
+
+  /* Семантика */
+  --focus: #63d2f2;
+  --ok: #7ee787;
+  --warn: #f4c552;
+  --err: #e85b46;
+
+  /* Тени (тёмная тема) */
+  --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.33);
+  --shadow-launch: 0 4px 0 var(--accent-700-deep), 0 10px 20px rgba(0, 0, 0, 0.35);
+  --shadow-launch-pressed: 0 1px 0 var(--accent-700-deep), 0 3px 8px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="birch"] {
+  color-scheme: light;
+
+  --bg-app: #edf1ea;
+  --bg-sidebar: #e3e9df;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f7f2;
+  --bg-surface-3: #e9eee5;
+  --border-subtle: #d8e0d3;
+  --border-strong: #bac7b4;
+
+  --text-1: #16201a;
+  --text-2: #46564d;
+  --text-3: #6e8076;
+
+  --accent: #3e8e2a;
+  --accent-300: #2f7a1e; /* в светлой теме — текстовые ссылки, контраст на белом */
+  --accent-600: #358024;
+  --accent-700: #2c651f;
+  --accent-on: #ffffff;
+  --accent-700-deep: #234f1a;
+
+  --focus: #1a86a8;
+
+  --shadow-modal: 0 8px 24px rgba(22, 32, 26, 0.12);
+  --shadow-launch: 0 4px 0 var(--accent-700-deep), 0 10px 20px rgba(22, 32, 26, 0.18);
+  --shadow-launch-pressed: 0 1px 0 var(--accent-700-deep), 0 3px 8px rgba(22, 32, 26, 0.15);
+  --shadow-hover: 0 2px 6px rgba(22, 32, 26, 0.1);
+}
+
+/* Сменные акценты (одинаковы для обеих тем; в светлой теме текст на акценте --accent-on) */
+[data-accent="diamond"]   { --accent: #63d2f2; --accent-300: #9ce4f8; --accent-600: #4cc2e6; --accent-700: #38a8cc; --accent-700-deep: #2a7f9e; }
+[data-accent="gold"]      { --accent: #f4c552; --accent-300: #f9dd96; --accent-600: #e8b53c; --accent-700: #c99a2e; --accent-700-deep: #96701e; }
+[data-accent="redstone"]  { --accent: #e85b46; --accent-300: #f5988a; --accent-600: #d84b36; --accent-700: #b23c2b; --accent-700-deep: #832c1f; }
+[data-accent="amethyst"]  { --accent: #b592ff; --accent-300: #d3bcff; --accent-600: #a37cf5; --accent-700: #8a63d9; --accent-700-deep: #674aa6; }
+[data-accent="copper"]    { --accent: #e09962; --accent-300: #f0c3a0; --accent-600: #d1874f; --accent-700: #b06f3f; --accent-700-deep: #84522d; }
+
+/* Типографика */
+:root {
+  --font-display: "Unbounded", "Manrope", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-ui: "Manrope", "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+
+  --text-display-h1: 600 28px/34px var(--font-display);
+  --text-display-h2: 500 20px/28px var(--font-display);
+  --text-h3: 700 16px/24px var(--font-ui);
+  --text-body-lg: 400 15px/22px var(--font-ui);
+  --text-body: 400 14px/21px var(--font-ui);
+  --text-body-sm: 400 13px/18px var(--font-ui);
+  --text-label: 600 12px/16px var(--font-ui);
+  --text-caption: 500 11px/14px var(--font-ui);
+  --num-font-variant: tabular-nums;
+}
+
+/* Для zh поднимаем межстрочный интервал */
+:root[lang="zh"],
+:root[lang^="zh-"] {
+  --text-body: 400 14px/21.5px var(--font-ui);
+  --text-body-sm: 400 13px/21px var(--font-ui);
+  --text-label: 600 12px/17px var(--font-ui);
+}
+
+/* Спейсинг (4px-база) */
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+}
+
+/* Радиусы */
+:root {
+  --r-chip: 4px;
+  --r-control: 6px;
+  --r-card: 10px;
+  --r-modal: 14px;
+}
+
+/* Движение */
+:root {
+  --dur-hover: 120ms;
+  --dur-state: 180ms;
+  --dur-page: 240ms;
+  --dur-press: 90ms;
+  --ease-base: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Каркас окна */
+:root {
+  --titlebar-h: 40px;
+  --rail-w-collapsed: 72px;
+  --rail-w-expanded: 208px;
+  --win-min-w: 1024px;
+  --win-min-h: 640px;
+  --content-max-w: 1200px;
+  --content-pad: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-hover: 0ms;
+    --dur-state: 0ms;
+    --dur-page: 0ms;
+    --dur-press: 0ms;
+  }
+}
+
+/* Фокус — только с клавиатуры */
+:root {
+  --focus-ring: 0 0 0 2px var(--focus);
+  --focus-ring-offset: 2px;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: var(--focus-ring-offset);
+}

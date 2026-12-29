@@ -11,5 +11,22 @@ out/
 Thumbs.db
 *.log
 /cache
+/gradle-tmp/
 /accounts.json
 /settings.json
+
+# Node.js
+node_modules/
+apps/ui/dist/
+apps/ui/.vite/
+apps/ui/src-tauri/target/
+apps/ui/src-tauri/gen/
+*.tsbuildinfo
+
+# Rust
+apps/ui/src-tauri/target/
+
+# Java build outputs
+**/build/
+**/.gradle/
+

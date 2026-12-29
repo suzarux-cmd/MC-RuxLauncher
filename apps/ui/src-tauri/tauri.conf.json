@@ -1,0 +1,15 @@
+{
+  "productName": "MC-RuxLauncher",
+  "version": "0.1.0",
+  "identifier": "com.mcrux.launcher",
+  "build": {},
+  "app": {
+    "windows": [
+      {
+        "title": "MC-RuxLauncher",
+        "width": 1280,
+        "height": 800
+      }
+    ]
+  }
+}

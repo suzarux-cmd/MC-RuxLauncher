@@ -1,24 +1,27 @@
-plugins {
-    `java-library`
+allprojects {
+    group = "com.mcrux"
+    version = "0.1.0-Legacy"
 }
 
-group = "com.mcrux"
-version = "0.1.0-Legacy"
+subprojects {
+    apply(plugin = "java-library")
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
+    repositories {
+        mavenCentral()
+    }
 
-repositories {
-    mavenCentral()
-}
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+        options.release.set(17)
+    }
 
-dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.1"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-}
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+    }
 
-tasks.test {
-    useJUnitPlatform()
+    dependencies {
+        "implementation"("com.fasterxml.jackson.core:jackson-databind:2.18.1")
+        "testImplementation"("org.junit.jupiter:junit-jupiter:5.10.2")
+        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher:1.10.2")
+    }
 }

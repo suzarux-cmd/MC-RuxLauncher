@@ -1,12 +1,4 @@
-plugins {
-    application
-}
-
-application {
-    mainClass.set("com.mcrux.launcher.Main")
-}
-
-dependencies {
+dependencies { 
     implementation(project(":core"))
     implementation(project(":version-manager"))
     implementation(project(":account-manager"))
@@ -16,6 +8,4 @@ dependencies {
     implementation(project(":modpack-builder"))
     implementation(project(":plugin-system"))
     implementation(project(":i18n"))
-    implementation(project(":security"))
-    implementation("com.google.code.gson:gson:2.10.1")
 }
