@@ -208,3 +208,41 @@ UUID offlineUuid = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(Sta
 - Внешние страницы GitHub отдавались в усечённом виде; метаданные (звёзды/лицензии) взяты из GitHub REST API.
 - CurseForge dev-сайты за Cloudflare (403 при прямом fetch); текст спецификации — по общедоступной документации
   и `@xmcl/curseforge`, реальный ключ не проверялся.
+
+## 6. Анализ MIT-примеров: архитектура, стек, IPC, безопасность (для M0)
+
+### 6.1 Voxelum/x-minecraft-launcher (XMCL, MIT, TS/Electron) — главный референс нашей архитектуры
+- **Стек:** Electron (через Flathub/Flathub build) + React, TypeScript, `@xmcl/*` npm-семейство (`@xmcl/core@2.17.2`, `@xmcl/modrinth@2.5.3`, `@xmcl/curseforge@2.3.0`, `@xmcl/nbt@3.0.3`), Conventional Commits, Kook/Discord уведомления.
+- **Архитектура:** ядро `@xmcl/core` — парсит version JSON Mojang, скачивает libraries/assets по hash, формирует classpath, запускает процесс MC. UI (Electron/React) общается с ядром через Node IPC/приложение (то есть мой корневой процесс — Electron main, рендерер — React). Установка и запуск инстансов — «disk efficient» (общие библиотеки/ассеты между инстансами).
+- **IPC:** Electron main ↔ renderer (preload bridge), не Tauri. Для нас эквивалент: Tauri 2 JSON-RPC IPC между React UI и Java-ядром.
+- **Безопасность/паттерны:** sha1/sha512 проверка файлов Modrinth (`files[].hashes`); обязательный уникальный User-Agent (`github_username/project_name/version (contact)`, иначе бан 403); CORS wildcard Modrinth (доступ из браузера); rate limit 300 req/min Modrinth (заголовки X-Ratelimit-*).
+
+### 6.2 Pierce01/MinecraftLauncher-core (MCLC, MIT, JS/Node)
+- **Стек:** Node.js, npm-пакет для запуска vanilla/modded MC. README: «Basically a core for your Electron or script based launchers», стабильная версия 3.18.2.
+- **Архитектура:** ядро-сервис (скачивание version JSON, libraries, natives, assets; сборка командной строки JVM; запуск процесса) отдельно от UI-обёртки. Точно повторяет схема Java-ядра MC-RuxLauncher: `VersionManager → ResourceManager → GameLauncher`.
+- **Безопасность:** выборочное скачивание по версиям и loaders, проверка версий Mojang manifest.
+
+### 6.3 CmlLib/CmlLib.Core (MIT, C#)
+- **Стек:** .NET/C# (но референс архитектуры, не код).
+- **Архитектура:** полный цикл в одной библиотеке: authenticate (онлайн/офлайн) → install version → install Forge/Fabric → launch. Интерфейсы: `MinecraftLaunch.Core` (версии, Java, серверы, mods). Подходит как референс для `OfflineAccount`, `VersionManager`, `LoaderInstaller`.
+- **Безопасность:** оффлайн UUID через `UUID.nameUUIDFromBytes("OfflinePlayer:"+name)`, офлайн-профили в JSON.
+
+### 6.4 kai59244/Minecraft-Instance-Launcher (MIT, C++)
+- **Стек:** C++ (Qt-виджети/управление инстансами).
+- **Архитектура:** управление инстансами, mods, Forge/Fabric/Quilt. Референс UI-модели «одно окно: инстансы слева, управление правого» и мод-менеджера с зависимостями loader/game version.
+
+### 6.5 Шаблон безопасности MC-RuxLauncher (из STATUS.md / SECURITY.md)
+Уже реализованные модули ядра (компилируются, 0 ошибок):
+- `HostPolicy` — allowlist хостов ( launchermeta.mojang.com, piston-data.mojang.com, libraries.minecraft.net, cdn.modrinth.com, api.curseforge.com); любой иной хост блокируется.
+- `SecureHttpClient` — вызов через allowlist вместо сырого java.net.http.HttpClient (исправлен баг #3).
+- `SafePath` — нормализация и проверка путей (защита от path traversal при распаковке модпаков и assets).
+- `ModIntegrity` — sha1/sha512 верификация после скачивания, проверка `size`.
+- `SafeZipExtractor` — безопасное извлечение .mrpack/CF zip (без escape из gameDir, skip абсолютных/.. путей).
+- `VersionChecker` — сверка version JSON с манифестом.
+- STRIDE-угрозы описаны в SECURITY.md (подделка, tampering, info disclosure, DoS rate limit, elevation via plugins).
+
+### 6.6 Выводы для инженера (кратко)
+1. Ядро = версия/ресурсный менеджер + launcher-process, отдельно от UI — повторяем схему XMCL/MCLC, реализовано на Java в Gradle-модулях `version-manager`, `resource-manager`, `launcher`.
+2. Запуск через ProcessBuilder с classpath из libraries + natives classifier по ОС, args по rules Mojang (уже в ядре).
+3. Исключить из ядра всё GPL-копирование: из XMCL/@xmcl/MCLC/CmlLib берём только паттерны, код пишем свой (MIT-совместимый план).
+4. Безопасность по примеру наших модулей (sha1/sha512, allowlist, SafePath, SafeZipExtractor) + требование User-Agent к Modrinth и graceful degradation без ключа CurseForge.
