@@ -1,9 +1,6 @@
 package com.mcrux.version;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mcrux.core.net.NetClient;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,26 +9,25 @@ public final class VersionManifestService {
     public static final String MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json";
 
     private final NetClient net;
-    private final ObjectMapper mapper = new ObjectMapper();
-    private JsonNode cached;
+    private JsonValue cached;
 
     public VersionManifestService(NetClient net) {
         this.net = net;
     }
 
-    public JsonNode fetchManifest() throws Exception {
+    public JsonValue fetchManifest() throws Exception {
         if (cached != null) return cached;
         byte[] data = net.get(MANIFEST_URL);
-        cached = mapper.readTree(data);
+        cached = JsonValue.parse(new String(data, java.nio.charset.StandardCharsets.UTF_8));
         return cached;
     }
 
     /** @return the entry for a version id (e.g. "1.20.4"), or null. */
     public VersionEntry findEntry(String versionId) throws Exception {
-        JsonNode manifest = fetchManifest();
-        JsonNode versions = manifest.path("versions");
-        if (!versions.isArray()) return null;
-        for (JsonNode v : versions) {
+        JsonValue manifest = fetchManifest();
+        JsonValue versions = manifest.path("versions");
+        if (versions == null || !versions.isArray()) return null;
+        for (JsonValue v : (List<JsonValue>) versions.value()) {
             if (versionId.equals(v.path("id").asText(null))) {
                 return new VersionEntry(
                         v.path("id").asText(),
@@ -44,16 +40,16 @@ public final class VersionManifestService {
     }
 
     public String latestRelease() throws Exception {
-        JsonNode manifest = fetchManifest();
+        JsonValue manifest = fetchManifest();
         return manifest.path("latest").path("release").asText(null);
     }
 
     public List<VersionEntry> listVersions() throws Exception {
-        JsonNode manifest = fetchManifest();
+        JsonValue manifest = fetchManifest();
         List<VersionEntry> out = new ArrayList<>();
-        JsonNode versions = manifest.path("versions");
-        if (!versions.isArray()) return out;
-        for (JsonNode v : versions) {
+        JsonValue versions = manifest.path("versions");
+        if (versions == null || !versions.isArray()) return out;
+        for (JsonValue v : (List<JsonValue>) versions.value()) {
             out.add(new VersionEntry(
                     v.path("id").asText(),
                     v.path("type").asText(),

@@ -1,7 +1,5 @@
 package com.mcrux.core.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,7 +8,6 @@ import java.nio.file.StandardCopyOption;
 /** Loads and atomically saves {@link Settings} as JSON. */
 public final class SettingsService {
     private final Path file;
-    private final ObjectMapper mapper = new ObjectMapper();
     private Settings settings;
 
     public SettingsService(Path file) {
@@ -27,9 +24,10 @@ public final class SettingsService {
 
     private void load() {
         loaded = true;
-        if (!Files.exists(file)) return;
+        if (!Files.isRegularFile(file)) return;
         try {
-            settings = mapper.readValue(file.toFile(), Settings.class);
+            String json = Files.readString(file);
+            settings = Settings.fromJson(json);
         } catch (IOException e) {
             // Corrupted settings: keep defaults, do not crash the launcher.
             settings = new Settings();
@@ -40,7 +38,7 @@ public final class SettingsService {
         Path parent = file.getParent();
         if (parent != null) Files.createDirectories(parent);
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-        mapper.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), settings);
+        Files.writeString(tmp, settings.toJson());
         Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 

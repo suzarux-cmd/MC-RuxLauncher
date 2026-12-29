@@ -1,6 +1,5 @@
 package com.mcrux.version;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.mcrux.core.paths.LauncherPaths;
 import java.io.File;
 import java.nio.file.Path;
@@ -54,9 +53,9 @@ public final class GameLauncher {
         List<String> gameArgs = buildGameArgs(info, opts, versionDir);
         List<String> cp = buildClasspath(info, versionDir);
 
-        String javaExe = opts.javaPath != null ? opts.javaPath : JavaRuntime.find();
+        Path javaExe = opts.javaPath != null ? Path.of(opts.javaPath) : JavaRuntime.find();
         List<String> command = new ArrayList<>();
-        command.add(javaExe);
+        command.add(javaExe.toString());
         command.addAll(jvmArgs);
         command.add("-cp");
         command.add(String.join(File.pathSeparator, cp));
@@ -71,10 +70,10 @@ public final class GameLauncher {
 
     public List<String> buildJvmArgs(VersionInfo info, LaunchOptions opts, Path versionDir) {
         List<String> out = new ArrayList<>();
-        JsonNode jvm = info.arguments().path("jvm");
-        if (jvm.isArray()) {
+        JsonValue jvm = info.arguments().path("jvm");
+        if (jvm != null && jvm.isArray()) {
             Map<String, String> ph = placeholders(info, versionDir, opts);
-            for (JsonNode a : jvm) {
+            for (JsonValue a : (List<JsonValue>) jvm.value()) {
                 if (!RuleEvaluator.allowed(a.path("rules"), Map.of())) continue;
                 String value = a.isTextual() ? a.asText() : a.path("value").asText();
                 out.add(substitute(value, ph));
@@ -86,10 +85,10 @@ public final class GameLauncher {
 
     public List<String> buildGameArgs(VersionInfo info, LaunchOptions opts, Path versionDir) {
         List<String> out = new ArrayList<>();
-        JsonNode game = info.arguments().path("game");
-        if (game.isArray()) {
+        JsonValue game = info.arguments().path("game");
+        if (game != null && game.isArray()) {
             Map<String, String> ph = placeholders(info, versionDir, opts);
-            for (JsonNode a : game) {
+            for (JsonValue a : (List<JsonValue>) game.value()) {
                 if (!RuleEvaluator.allowed(a.path("rules"), Map.of())) continue;
                 String value = a.isTextual() ? a.asText() : a.path("value").asText();
                 out.add(substitute(value, ph));
@@ -100,12 +99,12 @@ public final class GameLauncher {
 
     public List<String> buildClasspath(VersionInfo info, Path versionDir) {
         List<String> entries = new ArrayList<>();
-        JsonNode client = info.downloads().path("client");
-        if (client.path("url").isTextual()) {
+        JsonValue client = info.downloads().path("client");
+        if (client != null && client.path("url").isTextual()) {
             entries.add(versionDir.resolve(client.path("path").asText()).toString());
         }
-        for (JsonNode lib : info.libraryNodes()) {
-            JsonNode artifact = lib.path("downloads").path("artifact");
+        for (JsonValue lib : info.libraryNodes()) {
+            JsonValue artifact = lib.path("downloads").path("artifact");
             if (artifact.path("url").isTextual()) {
                 entries.add(paths.librariesDir().resolve(artifact.path("path").asText()).toString());
             }
